@@ -22,7 +22,7 @@ pi float = 3.14
 ```
 
 To implicitly declare a dynamically typed value, use `any`:
-```
+```tycro
 x any = 12345
 x = 3.14
 x = "i am a string now"
@@ -41,7 +41,7 @@ matrix ::int = [  \\ 2d array
 ```
 
 Both function returns function parameters can be typed:
-```
+```tycro
 func add(x int, y int) int
     return x + y
 end
