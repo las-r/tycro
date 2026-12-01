@@ -33,7 +33,7 @@ class Type:
         return (":" * self.depth) + self.base
 
 # helpers
-def check_type(val, expected):
+def checkt(val, expected):
     if expected is None or expected.base == "any":
         return
     if expected.depth > 0:
@@ -41,7 +41,7 @@ def check_type(val, expected):
             raise TypeError(f"Expected {expected}, got {TYPENAMES.get(type(val), type(val).__name__)}")
         t = Type(expected.base, expected.depth - 1)
         for item in val:
-            check_type(item, t)
+            checkt(item, t)
     else:
         if expected.base == "func":
             if not (isinstance(val, Function) or callable(val)):
@@ -61,11 +61,12 @@ class Return(Exception):
 
 # function object
 class Function:
-    def __init__(self, params, body, env):
+    def __init__(self, params, body, env, rtype=None):
         self.params = params
         self.body = body
         self.env = env
-
+        self.rtype = rtype
+        
 # literal node
 class LiteralNode:
     def __init__(self, value):
@@ -85,14 +86,16 @@ class VariableNode:
         raise Exception(f"Undefined variable: {self.name}")
 
 class AssignNode:
-    def __init__(self, name, expr):
+    def __init__(self, name, expr, vtype=None):
         self.name = name
         self.expr = expr
+        self.vtype = vtype
 
     def eval(self, env, paths=None):
         val = self.expr.eval(env)
         if isinstance(val, list):
             val = val.copy()
+        checkt(val, self.vtype)
         env[self.name] = val
     
 # operation nodes
@@ -189,13 +192,14 @@ class BreakNode:
     
 # function nodes
 class FunctionNode:
-    def __init__(self, name, params, body):
+    def __init__(self, name, params, body, rtype=None):
         self.name = name
         self.params = params
         self.body = body
-    
+        self.rtype = rtype
+
     def eval(self, env, paths=None):
-        env[self.name] = Function(self.params, self.body, env)
+        env[self.name] = Function(self.params, self.body, env, self.rtype)
         
 class CallNode:
     def __init__(self, name, args):
@@ -212,12 +216,18 @@ class CallNode:
         if isinstance(func, Function):
             if len(self.args) != len(func.params):
                 raise Exception(f"Argument mismatch for {self.name}")
-            lenv = {k: copy(v) for k, v in func.env.items()} | {p: copy(v) for p, v in zip(func.params, eargs)}
+            lenv = {k: copy(v) for k, v in func.env.items()}
+            for (pname, ptype), arg_val in zip(func.params, eargs):
+                val = copy(arg_val)
+                checkt(val, ptype)
+                lenv[pname] = val
             try:
-                for node in func.body: 
+                for node in func.body:
                     node.eval(lenv)
             except Return as e:
+                checkt(e.value, func.rtype)
                 return e.value
+            checkt(None, func.rtype)
             return
         raise Exception(f"'{self.name}' is not a callable function")
     
