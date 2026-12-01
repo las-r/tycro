@@ -1,0 +1,12 @@
+// typed factorial example
+// by las-r
+
+func fact(n int) int
+    if n <= 1
+        return 1
+    end
+    return n * fact(n - 1)
+end
+
+n int = conv(input("Enter n for n!: "), int)
+print(fact(n))
