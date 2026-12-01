@@ -1,11 +1,30 @@
 import re
-from micro.nodes import *
+from tycro.nodes import *
 
 # tycro parser
 # by las-r
 
-# constant lists
+# constants
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+VTYPES = {"int", "float", "str", "func", "any"}
+
+# type start helper
+def tstart(tokens, offset=0):
+    i = offset
+    while tokens.peek(i) == ":":
+        i += 1
+    return tokens.peek(i) in VTYPES
+
+# type parser
+def parsetype(tokens):
+    depth = 0
+    while tokens.peek() == ":":
+        tokens.eat()
+        depth += 1
+    base = tokens.eat()
+    if base not in VTYPES:
+        raise SyntaxError(f"Unknown type: {base}")
+    return Type(base, depth)
 
 # atom parser
 def parseatom(tokens, index=True):
@@ -126,16 +145,21 @@ def parsestmt(tokens):
         if tokens.peek() == "(":
             tokens.eat()
             if tokens.peek() != ")":
-                params.append(tokens.eat())
+                pname = tokens.eat()
+                ptype = parsetype(tokens) if tstart(tokens) else None
+                params.append((pname, ptype))
                 while tokens.peek() == ",":
                     tokens.eat()
-                    params.append(tokens.eat())
+                    pname = tokens.eat()
+                    ptype = parsetype(tokens) if tstart(tokens) else None
+                    params.append((pname, ptype))
             tokens.expect_value(")")
+        rtype = parsetype(tokens) if tstart(tokens) else None
         body = []
         while tokens.can_eat() and tokens.peek() != "end":
             body.append(parsestmt(tokens))
         tokens.expect_value("end")
-        return FunctionNode(name, params, body)
+        return FunctionNode(name, params, body, rtype)
     
     # return statement
     if tokens.peek() == "return":
@@ -153,6 +177,12 @@ def parsestmt(tokens):
         return ImportNode(path)
     
     # assignment
+    if tokens.peek() and (tokens.peek()[0].isalpha() or tokens.peek()[0] == "_") and tstart(tokens, offset=1):
+        name = tokens.eat()
+        vtype = parsetype(tokens)
+        tokens.expect_value("=")
+        rhs = parseexpr(tokens)
+        return AssignNode(name, rhs, vtype)
     lhs = parseexpr(tokens)
     if tokens.peek() == "=":
         tokens.eat()
