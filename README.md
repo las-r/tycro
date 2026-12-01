@@ -7,6 +7,10 @@ pip install git+https://github.com/las-r/tycro
 tycro <yourfile.tyc>
 ```
 
+## Editor Support
+There exists support for tycro in the following editors:
+- [VSCode](https://github.com/las-r/tycro-vscode)
+
 ## Typing
 Typing is optional but is not inferred. Any non-typed value is implicitly dynamically typed.
 
