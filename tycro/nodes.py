@@ -20,6 +20,36 @@ BINOPS = {
     ">": lambda a, b: int(a > b),
     "<": lambda a, b: int(a < b),
 }
+TYPES = {"arr": list, "float": float, "int": int, "str": str}
+TYPENAMES = {v: k for k, v in TYPES.items()}
+
+# type class
+class Type:
+    def __init__(self, base, depth=0):
+        self.base = base
+        self.depth = depth
+
+    def __str__(self):
+        return (":" * self.depth) + self.base
+
+# helpers
+def check_type(val, expected):
+    if expected is None or expected.base == "any":
+        return
+    if expected.depth > 0:
+        if not isinstance(val, list):
+            raise TypeError(f"Expected {expected}, got {TYPENAMES.get(type(val), type(val).__name__)}")
+        t = Type(expected.base, expected.depth - 1)
+        for item in val:
+            check_type(item, t)
+    else:
+        if expected.base == "func":
+            if not (isinstance(val, Function) or callable(val)):
+                raise TypeError(f"Expected func, got {type(val).__name__}")
+        else:
+            py_type = TYPES.get(expected.base)
+            if isinstance(val, bool) or not isinstance(val, py_type):
+                raise TypeError(f"Expected {expected}, got {TYPENAMES.get(type(val), type(val).__name__)}")
 
 # exceptions
 class Break(Exception):

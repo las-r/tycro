@@ -8,14 +8,12 @@ import tycro.nodes
 # by las-r
 
 # constants
-TYPES = {"arr": list, "float": float, "int": int, "str": str}
-TYPENAMES = {v: k for k, v in TYPES.items()}
 ANY = object()
 
 # typename helper
 def typename(x):
     if isinstance(x, tycro.nodes.Function) or callable(x): return "func"
-    return TYPENAMES.get(type(x), type(x).__name__)
+    return tycro.nodes.TYPENAMES.get(type(x), type(x).__name__)
 
 # builtin decorator
 def builtin(*sig):
@@ -28,7 +26,7 @@ def builtin(*sig):
                     continue
                 ts = t if isinstance(t, tuple) else (t,)
                 if isinstance(a, bool) or not isinstance(a, ts):
-                    names = "/".join(TYPENAMES[x] for x in ts)
+                    names = "/".join(tycro.nodes.TYPENAMES[x] for x in ts)
                     raise Exception(f"{fn.__name__}() argument {i + 1} must be {names}, got {typename(a)}")
             return fn(*args)
         wrapper.__name__ = fn.__name__
@@ -50,8 +48,8 @@ def ibtype(x):
 
 @builtin(ANY, str)
 def ibconv(x, t):
-    if t in TYPES:
-        return TYPES[t](x)
+    if t in tycro.nodes.TYPES:
+        return tycro.nodes.TYPES[t](x)
     raise Exception(f"Unknown convertible type: {t}")
 
 @builtin((str, list))
