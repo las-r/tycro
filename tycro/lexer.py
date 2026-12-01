@@ -1,6 +1,6 @@
 import re
 
-# micro lexer
+# tycro lexer
 # by las-r
 
 # regex pattern

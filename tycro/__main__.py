@@ -1,10 +1,10 @@
 import os
 import sys
-import micro.lexer
-import micro.parser
-import micro.nodes
+import tycro.lexer
+import tycro.parser
+import tycro.nodes
 
-# micro
+# tycro
 # by las-r
 
 # constants
@@ -14,7 +14,7 @@ ANY = object()
 
 # typename helper
 def typename(x):
-    if isinstance(x, micro.nodes.Function) or callable(x): return "func"
+    if isinstance(x, tycro.nodes.Function) or callable(x): return "func"
     return TYPENAMES.get(type(x), type(x).__name__)
 
 # builtin decorator
@@ -72,15 +72,15 @@ def ibdel(a, i):
 
 def main():
     if len(sys.argv) < 2:
-        print("usage: python -m micro <file.mic>")
+        print("usage: python -m tycro <file.mic>")
         return
     
     file = sys.argv[1]
     with open(file) as f:
         code = f.read()
         
-    tokens = micro.lexer.tokenize(code)
-    nodes = micro.parser.parse(tokens)
+    tokens = tycro.lexer.tokenize(code)
+    nodes = tycro.parser.parse(tokens)
     
     env = {
         "print": ibprint,

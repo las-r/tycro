@@ -1,7 +1,7 @@
 import re
 from micro.nodes import *
 
-# micro parser
+# tycro parser
 # by las-r
 
 # constant lists

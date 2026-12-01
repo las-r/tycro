@@ -2,7 +2,7 @@ from copy import deepcopy
 import operator as op
 import os
 
-# micro nodes
+# tycro nodes
 # by las-r
 
 # constants
