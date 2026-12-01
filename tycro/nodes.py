@@ -92,11 +92,19 @@ class AssignNode:
         self.vtype = vtype
 
     def eval(self, env, paths=None):
+        types = env.setdefault("__types__", {})
         val = self.expr.eval(env)
         if isinstance(val, list):
             val = val.copy()
-        checkt(val, self.vtype)
+        if self.vtype is not None:
+            if self.name in types and str(types[self.name]) != str(self.vtype):
+                raise TypeError(f"Cannot redeclare '{self.name}' as '{self.vtype}', already '{types[self.name]}'")
+            checkt(val, self.vtype)
+            types[self.name] = self.vtype
+        elif self.name in types:
+            checkt(val, types[self.name])
         env[self.name] = val
+
     
 # operation nodes
 class UnaryOpNode:
@@ -148,11 +156,19 @@ class IndexAssignNode:
         self.arr = arr
         self.idx = idx
         self.val = val
-    
+
     def eval(self, env, paths=None):
         arr = self.arr.eval(env)
         idx = self.idx.eval(env)
         val = self.val.eval(env)
+        target, depth = self.arr, 1
+        while isinstance(target, IndexNode):
+            target = target.arr
+            depth += 1
+        if isinstance(target, VariableNode):
+            vtype = env.get("__types__", {}).get(target.name)
+            if vtype is not None and vtype.depth >= depth:
+                checkt(val, Type(vtype.base, vtype.depth - depth))
         arr[idx] = val
     
 # control flow nodes
@@ -216,11 +232,17 @@ class CallNode:
         if isinstance(func, Function):
             if len(self.args) != len(func.params):
                 raise Exception(f"Argument mismatch for {self.name}")
-            lenv = {k: copy(v) for k, v in func.env.items()}
+            outer_types = func.env.get("__types__", {})
+            lenv = {k: copy(v) for k, v in func.env.items() if k != "__types__"}
+            lenv["__types__"] = outer_types.copy()
             for (pname, ptype), arg_val in zip(func.params, eargs):
                 val = copy(arg_val)
                 checkt(val, ptype)
                 lenv[pname] = val
+                if ptype is not None:
+                    lenv["__types__"][pname] = ptype
+                else:
+                    lenv["__types__"].pop(pname, None)
             try:
                 for node in func.body:
                     node.eval(lenv)
@@ -229,6 +251,7 @@ class CallNode:
                 return e.value
             checkt(None, func.rtype)
             return
+
         raise Exception(f"'{self.name}' is not a callable function")
     
 class ReturnNode:

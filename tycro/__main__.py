@@ -27,7 +27,7 @@ def builtin(*sig):
                 ts = t if isinstance(t, tuple) else (t,)
                 if isinstance(a, bool) or not isinstance(a, ts):
                     names = "/".join(tycro.nodes.TYPENAMES[x] for x in ts)
-                    raise Exception(f"{fn.__name__}() argument {i + 1} must be {names}, got {typename(a)}")
+                    raise Exception(f"{fn.__name__}() argument {i + 1} must be '{names}', got '{typename(a)}'")
             return fn(*args)
         wrapper.__name__ = fn.__name__
         return wrapper
@@ -50,7 +50,7 @@ def ibtype(x):
 def ibconv(x, t):
     if t in tycro.nodes.TYPES:
         return tycro.nodes.TYPES[t](x)
-    raise Exception(f"Unknown convertible type: {t}")
+    raise Exception(f"Unknown convertible type: '{t}'")
 
 @builtin((str, list))
 def iblen(a):
@@ -87,7 +87,12 @@ def main():
         "conv": ibconv,
         "len": iblen,
         "add": ibadd,
-        "del": ibdel
+        "del": ibdel,
+
+        "int": "int",
+        "float": "float",
+        "str": "str",
+        "arr": "arr"
     }
     for node in nodes:
         node.eval(env, [os.path.abspath(file)])
