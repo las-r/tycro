@@ -40,7 +40,7 @@ matrix ::int = [  // 2d array
 ]
 ```
 
-Both function returns function parameters can be typed:
+Functions and function parameters can be typed:
 ```tycro
 func add(x int, y int) int
     return x + y
