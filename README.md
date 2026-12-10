@@ -33,7 +33,7 @@ x = "i am a string now"
 Arrays can be typed via `:T`:
 ```tycro
 nums :int = [1, 2, 3, 4]
-matrix ::int = [  \\ 2d array
+matrix ::int = [  // 2d array
     [1, 2, 3],
     [4, 5, 6],
     [7, 8, 9]
