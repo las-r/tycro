@@ -1,5 +1,5 @@
 # tycro
-An interpreter for a (hybridly) typed superset of [micro](https://github.com/las-r/micro).
+A (hybridly) typed superset of [micro](https://github.com/las-r/micro).
 
 ## Getting Started
 ```sh
@@ -12,7 +12,7 @@ There exists support for tycro in the following editors:
 - [VSCode](https://github.com/las-r/tycro-vscode)
 
 ## Typing
-Typing is optional but is not inferred. Any non-typed value is implicitly dynamically typed.
+Typing is optional, but is not inferred. Any untyped value is implicitly dynamically typed.
 
 A type of a variable is declared following its name:
 ```tycro
@@ -21,7 +21,7 @@ num int = 25
 pi float = 3.14
 ```
 
-To implicitly declare a dynamic variable, use `any`:
+To explicitly declare a dynamic variable, use `any`:
 ```tycro
 x any = 12345
 x = 3.14
